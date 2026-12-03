@@ -1,0 +1,44 @@
+# RefaccionesMX · despliegue de producción (app + PostgreSQL).
+#   cp .env.prod.example .env.prod   # y rellena los valores
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Ver docs/07-despliegue.md
+# Nombre propio: así no comparte volumen ni contenedores con docker-compose.yml (desarrollo)
+name: refaccionesmx-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-refacciones}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env.prod}
+      POSTGRES_DB: ${DB_NAME:-refaccionesmx}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Solo en la primera creación del volumen: esquema + catálogos (SIN usuarios de prueba)
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seeds/00_catalogos.sql:/docker-entrypoint-initdb.d/02-catalogos.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-refacciones} -d ${DB_NAME:-refaccionesmx}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://${DB_USER:-refacciones}:${DB_PASSWORD}@db:5432/${DB_NAME:-refaccionesmx}
+      SESSION_SECRET: ${SESSION_SECRET:?Define SESSION_SECRET en .env.prod}
+      # true cuando haya HTTPS (proxy inverso con certificado); false solo para probar por http
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  pgdata:

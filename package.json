@@ -1,6 +1,6 @@
 {
   "name": "refaccionesmx",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Sistema web de gestión de personal y activos - tienda de refacciones móviles (MVC, Node.js, PostgreSQL)",
   "main": "src/server.js",
   "scripts": {
