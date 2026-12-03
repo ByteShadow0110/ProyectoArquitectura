@@ -8,7 +8,7 @@ Actividad Integradora – Arquitectura de Software 5B · Node.js (Express) · MV
 - **Sprint 1:** interfaz base, autenticación y roles, módulo Personas. ✅
 - **Sprint 2:** módulo Activos (T7), asignaciones y solicitudes (T8), vistas y navegación de los módulos (T9). ✅
 - **Sprint 3:** dashboard con indicadores reales, reportes con exportación (T10) y pruebas/correcciones (T11). ✅
-- Siguiente: Sprint 4 (aceptación, despliegue y capacitación).
+- **Sprint 4:** aceptación (T12), despliegue con Docker y manual de capacitación. ✅ Proyecto completo (v1.0).
 
 ## Estructura
 ```
@@ -63,6 +63,16 @@ Usuarios creados por `db/seeds/01_seed.sql` (solo desarrollo; la contraseña de 
 | `/solicitudes` | operativo ve las suyas; admin/supervisor todas | Solicitar un activo; aprobar (crea la asignación) o rechazar con motivo obligatorio |
 
 Las asignaciones, aprobaciones y movimientos de stock se ejecutan en transacción con bloqueo de fila. El esquema (`db/schema.sql`) añade `solicitudes.motivo_resolucion`; para aplicarlo reinicia la BD con `docker compose down -v && docker compose up -d`.
+
+## Entrega final (Sprint 4)
+| Documento | Contenido |
+|-----------|-----------|
+| [`docs/05-aceptacion.md`](docs/05-aceptacion.md) | Criterios por historia de usuario, resultados, guion y acta de aceptación |
+| [`docs/06-manual-usuario.md`](docs/06-manual-usuario.md) | Manual por rol y plan de capacitación |
+| [`docs/07-despliegue.md`](docs/07-despliegue.md) | Instalación en producción, HTTPS, respaldos y mantenimiento |
+
+- **Pruebas de aceptación automáticas:** `node scripts/aceptacion.js` (con la app y la base de prueba arriba) → 32/32 criterios.
+- **Producción:** `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build`, luego `scripts/crear-admin.js` para el primer administrador.
 
 ## Dashboard y reportes (Sprint 3)
 - **Dashboard** (`/dashboard`): admin y supervisor ven refacciones en stock, alertas de stock bajo, activos asignados y solicitudes pendientes, con la lista de stock bajo y las solicitudes recientes. El operativo ve una versión básica con solo lo suyo.

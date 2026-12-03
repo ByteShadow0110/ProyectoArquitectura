@@ -1,0 +1,9 @@
+node_modules
+coverage
+.git
+.env
+*.log
+tests
+prototype
+docs
+.claude

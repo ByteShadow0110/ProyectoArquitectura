@@ -20,7 +20,7 @@ if (env.isProd) app.set('trust proxy', 1);
 
 app.use(helmet({
   contentSecurityPolicy: {
-    directives: { ...helmet.contentSecurityPolicy.getDefaultDirectives(), 'script-src': ["'self'"], 'upgrade-insecure-requests': env.isProd ? [] : null },
+    directives: { ...helmet.contentSecurityPolicy.getDefaultDirectives(), 'script-src': ["'self'"], 'upgrade-insecure-requests': env.secureCookies ? [] : null },
   },
 }));
 app.use(express.urlencoded({ extended: false }));
@@ -31,7 +31,7 @@ app.use(session({
   secret: env.sessionSecret,
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: 'lax', secure: env.isProd, maxAge: 8 * 60 * 60 * 1000 },
+  cookie: { httpOnly: true, sameSite: 'lax', secure: env.secureCookies, maxAge: 8 * 60 * 60 * 1000 },
 }));
 app.use(flash);
 app.use(csrf);
